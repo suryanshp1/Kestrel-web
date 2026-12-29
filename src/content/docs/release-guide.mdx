@@ -1,0 +1,61 @@
+---
+title: Release Guide
+description: Maintainer runbook for bumping versions, tagging releases, smoke-testing DMGs, and handling rollbacks.
+section: Maintainers
+order: 8
+---
+
+This runbook mirrors `.github/workflows/release.yml` in `suryanshp1/Kestrel`.
+
+## 1. Pre-Release Verification (Apple Silicon)
+
+```bash
+git checkout main && git pull origin main
+./scripts/check-abi.sh
+cargo test --workspace --release
+make dmg
+make test-swift
+./scripts/verify-metrics.sh --skip-tests
+```
+
+## 2. Bump Version
+
+Keep `Cargo.toml`, `Cargo.lock`, `Resources/Info.plist`, and `Packaging/homebrew/kestrel.rb` in sync:
+
+```bash
+./scripts/bump-version.sh X.Y.Z
+git add Cargo.toml Cargo.lock Resources/Info.plist Packaging/homebrew/kestrel.rb CHANGELOG.md SECURITY.md
+git commit -m "chore(release): bump version to vX.Y.Z"
+git push origin main
+```
+
+Update `SECURITY.md` supported versions when changing minor or major version numbers.
+
+## 3. Tag & Publish
+
+```bash
+git tag -a "vX.Y.Z" -m "Release vX.Y.Z"
+git push origin "vX.Y.Z"
+```
+
+The release workflow validates tag parity against `Cargo.toml` and `Info.plist`, runs Rust and Swift tests, optionally signs/notarizes/staples with Developer ID, runs `verify-metrics.sh`, generates `.sha256` and `appcast.xml`, publishes a non-draft GitHub Release, updates `suryanshp1/homebrew-tap/Casks/kestrel.rb`, and dispatches `release_published` to `suryanshp1/Kestrel-web`.
+
+## 4. Post-Release Smoke Test
+
+```bash
+V=X.Y.Z
+gh release download "v$V" -R suryanshp1/Kestrel -p "Kestrel-${V}-arm64.dmg*" -p "appcast.xml"
+shasum -a 256 -c "Kestrel-${V}-arm64.dmg.sha256"
+
+hdiutil attach "Kestrel-${V}-arm64.dmg" -nobrowse -readonly
+APP=/Volumes/Kestrel/Kestrel.app
+codesign --verify --deep --strict --verbose=2 "$APP"
+"$APP/Contents/MacOS/kestrel" --version
+hdiutil detach /Volumes/Kestrel
+```
+
+## 5. Rollback
+
+- **CI fails before publishing:** fix on `main`, delete the tag, re-tag, and push.
+- **Broken release already public:** mark the release as **Pre-release** (drops it from `releases/latest`), revert the tap commit in `homebrew-tap`, and ship `vX.Y.(Z+1)`.
+- **Security issue (P0):** yank immediately, publish a GitHub Security Advisory, and add a notice banner to `Kestrel-web`.

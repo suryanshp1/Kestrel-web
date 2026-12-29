@@ -1,0 +1,19 @@
+---
+interface Props {
+  title: string;
+  copyText?: string;
+}
+const { title, copyText } = Astro.props;
+---
+
+<div class="code-panel">
+  <div class="code-panel-bar">
+    <span>{title}</span>
+    {copyText && (
+      <button class="copy-btn" type="button" data-copy={copyText} aria-label={`Copy ${title}`}>
+        <span data-copy-label>Copy</span>
+      </button>
+    )}
+  </div>
+  <pre tabindex="0"><slot /></pre>
+</div>

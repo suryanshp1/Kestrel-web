@@ -1,0 +1,19 @@
+{
+  "name": "kestrel-web",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "deploy": "npm run build && npx wrangler pages deploy dist --project-name kestrel-web"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.14",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/inter": "^6.0.1",
+    "astro": "^5.18.2"
+  }
+}

@@ -1,0 +1,32 @@
+---
+title: Getting Started
+description: Overview of Kestrel's native macOS architecture, requirements, and core workflows.
+section: Start
+order: 1
+---
+
+Kestrel is a native macOS browser built on **system WebKit (`WKWebView`)**, a shared **Rust core (`libkestrel_core.dylib`)**, and a thin **`kestrel` CLI** binary. It is designed for local-first AI agent automation with deterministic security boundaries and zero telemetry.
+
+## System Requirements
+
+- **macOS 15.4+ (Sequoia)**
+- **Apple Silicon (`arm64`)**
+- No Intel (`x86_64`) binary is published in `v0.1.0`.
+
+## Components
+
+| Layer | Path inside `Kestrel.app` | Role |
+| :--- | :--- | :--- |
+| Native shell | `Contents/MacOS/KestrelApp` | Swift 6 / AppKit UI, Spaces, Split View, Peek, Touch ID HITL sheets |
+| Rust core | `Contents/Frameworks/libkestrel_core.dylib` | `adblock-rust` 0.13 shield, CaMeL boundary, URL guard, vault, audit log |
+| CLI binary | `Contents/MacOS/kestrel` | `mcp`, `cdp`, `bidi`, `fetch`, `pool`, `vault`, `import`, `redteam`, `bench`, `pin` |
+
+## First Checks After Install
+
+```bash
+kestrel --version
+kestrel status
+kestrel redteam
+```
+
+`kestrel status` verifies `telemetry_bytes` is `0` and validates the SHA-256 hash chain of the local audit log.

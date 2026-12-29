@@ -1,0 +1,57 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((doc) => ({
+    params: { slug: doc.id },
+    props: { doc },
+  }));
+}
+
+const { doc } = Astro.props;
+const { Content } = await render(doc);
+const allDocs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const sections = ['Start', 'Workflows', 'Safety', 'Maintainers'] as const;
+---
+
+<BaseLayout
+  title={`${doc.data.title} — Kestrel Docs`}
+  description={doc.data.description}
+  path={`/docs/${doc.id}`}
+>
+  <div class="docs-layout">
+    <aside class="docs-sidebar" aria-label="Documentation navigation">
+      {sections.map((section) => {
+        const items = allDocs.filter((d) => d.data.section === section);
+        if (items.length === 0) return null;
+        return (
+          <div class="docs-nav-group">
+            <h2 class="docs-nav-heading">{section}</h2>
+            <ul class="docs-nav-list">
+              {items.map((item) => (
+                <li>
+                  <a
+                    href={`/docs/${item.id}`}
+                    aria-current={item.id === doc.id ? 'page' : undefined}
+                  >
+                    {item.data.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </aside>
+
+    <article class="docs-article prose">
+      <h1>{doc.data.title}</h1>
+      <p style="color: var(--ink-muted); font-size: 1.05rem; margin-bottom: 2rem;">
+        {doc.data.description}
+      </p>
+      <Content />
+    </article>
+  </div>
+</BaseLayout>

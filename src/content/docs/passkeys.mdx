@@ -1,0 +1,21 @@
+---
+title: Passkeys & Signing
+description: Why ad-hoc builds disable native macOS WebAuthn Passkeys and how Developer ID provisioning enables them.
+section: Safety
+order: 7
+---
+
+## Why Passkeys Are Disabled in `v0.1.0`
+
+On macOS 15+, Apple restricts WebAuthn / Passkey prompts for arbitrary domains inside `WKWebView` and `ASAuthorizationController` to binaries carrying the **managed capability entitlement** `com.apple.developer.web-browser.public-key-credential`.
+
+Passing that entitlement to an ad-hoc build causes AMFI to kill the process at launch.
+
+## What Works Today
+
+- Kestrel detects the missing entitlement at runtime and disables the native Passkey shim cleanly.
+- macOS **Keychain autofill** (`autofill_login`) and the encrypted **AES-256-GCM vault** work out of the box.
+
+## Enabling Passkeys on Developer ID Builds
+
+Once Apple approves the entitlement for `dev.kestrel.browser`, supply `KESTREL_PROVISION_PROFILE_BASE64` along with the standard Developer ID secrets in GitHub Actions. `scripts/notarize.sh` automatically switches to `Resources/Kestrel.passkeys.entitlements`, embeds `Contents/embedded.provisionprofile`, and verifies `disable-library-validation` is absent.

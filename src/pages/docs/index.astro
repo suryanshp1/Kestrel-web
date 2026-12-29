@@ -1,0 +1,52 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const docs = (await getCollection('docs')).sort((a, b) => a.data.order - b.data.order);
+const sections = ['Start', 'Workflows', 'Safety', 'Maintainers'] as const;
+---
+
+<BaseLayout
+  title="Documentation — Kestrel"
+  description="Guides for installing Kestrel, connecting MCP/CDP/BiDi agents, CaMeL security boundaries, adblock-rust shields, Passkeys, and releases."
+  path="/docs"
+>
+  <section class="grid-band">
+    <div class="section-header-cell">
+      <h1 class="hero-display">Docs</h1>
+      <p class="body-copy">
+        Setup, security boundaries, local agent transports, and maintainer release guides for Kestrel.
+      </p>
+    </div>
+
+    {sections.map((section) => {
+      const items = docs.filter((d) => d.data.section === section);
+      if (items.length === 0) return null;
+      return (
+        <div class="grid-row grid-cell-top">
+          <div class="grid-cell span-3">
+            <h2 class="panel-heading mono accent-text" style="font-size: 0.9375rem;">{section}</h2>
+          </div>
+          <div class="grid-cell span-9" style="grid-column: span 9; padding: 0;">
+            <div class="grid-row">
+              {items.map((doc) => (
+                <a
+                  href={`/docs/${doc.id}`}
+                  class="grid-cell span-6"
+                  style="display: block; transition: background-color 140ms ease;"
+                >
+                  <strong style="display: block; font-size: 1rem; font-weight: 500; color: var(--ink);">
+                    {doc.data.title}
+                  </strong>
+                  <span class="body-small" style="display: block; margin-top: 0.4rem;">
+                    {doc.data.description}
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </section>
+</BaseLayout>

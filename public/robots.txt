@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://kestrel-web.pages.dev/sitemap.xml

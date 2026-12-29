@@ -1,0 +1,78 @@
+---
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import BrandMark from '../components/BrandMark.astro';
+import { REPO_URL, SITE_URL } from '../lib/github';
+
+interface Props {
+  title: string;
+  description: string;
+  path?: string;
+}
+
+const { title, description, path = '/' } = Astro.props;
+const canonical = new URL(path, SITE_URL).toString();
+const ogImage = new URL('/og-image.png', SITE_URL).toString();
+const isCurrent = (target: string) =>
+  target === '/' ? path === '/' : path === target || path.startsWith(`${target}/`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="theme-color" content="#0a0a0a" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="/" aria-label="Kestrel home">
+          <BrandMark />
+        </a>
+        <nav class="header-nav" aria-label="Primary">
+          <a href="/docs" aria-current={isCurrent('/docs') ? 'page' : undefined}>Docs</a>
+          <a href={REPO_URL} class="hide-mobile">GitHub</a>
+          <a class="header-cta" href="/download" aria-current={isCurrent('/download') ? 'page' : undefined}>Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="shell">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>Kestrel · Apache-2.0 · macOS 15.4+ Apple Silicon</span>
+        <div class="footer-links">
+          <a href="/download">Download</a>
+          <a href="/docs">Docs</a>
+          <a href="/docs/release-guide">Release Guide</a>
+          <a href={`${REPO_URL}/security/advisories`}>Security</a>
+          <a href={REPO_URL}>GitHub</a>
+        </div>
+      </div>
+    </footer>
+
+    <script src="/copy.js" defer></script>
+  </body>
+</html>

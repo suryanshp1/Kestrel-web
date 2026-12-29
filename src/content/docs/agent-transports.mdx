@@ -1,0 +1,54 @@
+---
+title: Agent Transports
+description: Connect Claude Code, Cursor, Codex, or Playwright using MCP, native CDP, WebDriver BiDi, and WebMCP.
+section: Workflows
+order: 3
+---
+
+Kestrel exposes four local-first agent control surfaces from the `kestrel` CLI. Every transport binds to loopback or a `0600` Unix socket (`~/Library/Application Support/Kestrel/mcp.sock`).
+
+## MCP (`kestrel mcp`)
+
+Add Kestrel to your MCP client config. Pass `--slim` to reduce tool schemas from **30** full tools down to **10** core tools (~67% smaller payload):
+
+```json
+{
+  "mcpServers": {
+    "kestrel": {
+      "command": "/Applications/Kestrel.app/Contents/MacOS/kestrel",
+      "args": ["mcp", "--slim"]
+    }
+  }
+}
+```
+
+For local HTTP mode:
+
+```bash
+kestrel mcp --http --port 8765
+```
+
+## Native CDP Bridge (`kestrel cdp`)
+
+```bash
+kestrel cdp status
+kestrel cdp serve --port 9222 --require-token
+```
+
+Private/loopback browsing targets stay blocked unless you explicitly opt in with `--allow-private-network`.
+
+## WebDriver BiDi (`kestrel bidi`)
+
+```bash
+kestrel bidi 9223
+```
+
+Origin checks and bearer token verification are enforced by default.
+
+## Direct Extraction (`kestrel fetch`)
+
+```bash
+kestrel fetch https://example.com --dump markdown
+kestrel fetch https://example.com --dump ax
+kestrel fetch https://example.com --dump links
+```

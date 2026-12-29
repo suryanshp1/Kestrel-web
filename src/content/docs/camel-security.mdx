@@ -1,0 +1,33 @@
+---
+title: CaMeL Security Boundary
+description: Dual-LLM separation, taint tracking, policy profiles, URL guards, Touch ID approvals, and hash-chained audit logs.
+section: Safety
+order: 4
+---
+
+Web pages are treated as untrusted data. Kestrel enforces deterministic security checks in Rust (`crates/kestrel-core`) before privileged actions execute.
+
+## Policy Profiles
+
+| Profile | Behavior |
+| :--- | :--- |
+| `readonly` | Navigation and read-only extraction; mutating actions blocked |
+| `trusted` | Taint-checked flows; irreversible actions trigger Touch ID HITL approval |
+| `lockdown` | Content JavaScript disabled; strict origin and URL isolation |
+
+Unknown profile names **fail closed** to `lockdown`.
+
+## Defenses Included
+
+- **Dual-LLM Boundary (`camel_pipeline`):** Separates the trusted planner from quarantined page text so injected instructions cannot escalate privileges.
+- **CometJacking & SSRF Guards (`url_guard`):** Blocks loopback, link-local, cloud metadata endpoints, `file://`, `javascript:`, IPv4-mapped IPv6 loopback, and encoded base64 payload smuggling.
+- **Deterministic HITL Approvals (`ApprovalSheet`):** Strips persuasion prose before rendering Touch ID confirmation sheets for irreversible actions.
+- **Hash-Chained Audit Log:** `flock`-serialized JSONL log where each record chains via SHA-256.
+
+## Run the Built-In Red-Team Suite
+
+```bash
+kestrel redteam
+```
+
+All 19 checks covering OWASP Agentic Top 10 (ASI01–ASI10) must return `blocked: true` (`exploit_success_rate: "0%"`).

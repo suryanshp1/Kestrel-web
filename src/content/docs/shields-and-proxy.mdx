@@ -1,0 +1,30 @@
+---
+title: Shields & DLP Proxy
+description: Three-layer ad, tracker, and egress protection powered by adblock-rust 0.13 and WebKit content rules.
+section: Safety
+order: 5
+---
+
+Kestrel protects browsing and agent sessions with three stacked layers in `kestrel-core::shield` and `kestrel-core::proxy`.
+
+## 1. Native `WKContentRuleList` Compilation
+
+`brave/adblock-rust` 0.13 compiles filter lists into up to **5** WebKit content rule slots (`750,000` rule maximum) and caches compiled bytecode in WebKit.
+
+## 2. Isolated Cosmetic & Scriptlet World
+
+Cosmetic hiding rules and scriptlets run inside an isolated content world without access to privileged Swift/Rust bridges or Keychain credentials.
+
+## 3. Loopback DLP Egress Proxy
+
+A local `127.0.0.1` proxy enforces token authentication (`407` guard) and blocks unauthorized outbound transfers before leaving the machine.
+
+## Benchmark & Status
+
+```bash
+kestrel shield
+kestrel filters status
+kestrel bench
+```
+
+`kestrel bench` measures average lookup latency against the `< 15 µs/lookup` SLA (`6.48 µs` on Apple Silicon).

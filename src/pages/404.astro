@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="404 — Kestrel" description="Page not found." path="/404">
+  <section class="grid-band" style="padding: 6rem 2rem;">
+    <h1 class="hero-display">404</h1>
+    <p class="body-copy" style="margin-top: 1.25rem;">
+      That route does not exist on kestrel-web.pages.dev.
+    </p>
+    <div style="margin-top: 2rem; display: flex; flex-wrap: wrap; gap: 1rem;">
+      <a class="pill-button pill-button-primary" href="/">
+        <span>Back home</span>
+        <span aria-hidden="true">→</span>
+      </a>
+      <a class="pill-button" href="/docs">
+        <span>Browse docs</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </section>
+</BaseLayout>

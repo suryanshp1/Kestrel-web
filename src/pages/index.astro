@@ -1,0 +1,467 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CodePanel from '../components/CodePanel.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import WireframeArcs from '../components/WireframeArcs.astro';
+import {
+  HOMEBREW_ONELINE_CMD,
+  REPO_URL,
+  getLatestRelease,
+} from '../lib/github';
+
+const release = await getLatestRelease();
+
+const heroSnippetHtml = `<span class="tok-com">// 0600 Unix socket · 10 slim tools</span>
+{
+  <span class="tok-key">"mcpServers"</span>: {
+    <span class="tok-key">"kestrel"</span>: {
+      <span class="tok-key">"command"</span>: <span class="tok-str">"/Applications/Kestrel.app/Contents/MacOS/kestrel"</span>,
+      <span class="tok-key">"args"</span>: [<span class="tok-str">"mcp"</span>, <span class="tok-str">"--slim"</span>]
+    }
+  }
+}`;
+
+const mcpConfig = `{
+  "mcpServers": {
+    "kestrel": {
+      "command": "/Applications/Kestrel.app/Contents/MacOS/kestrel",
+      "args": ["mcp", "--slim"]
+    }
+  }
+}`;
+
+const examples = [
+  {
+    id: 'mcp',
+    title: 'MCP (stdio / HTTP)',
+    sub: '30 full tools or 10 slim tools',
+    filename: 'mcp.json',
+    code: mcpConfig,
+    summary:
+      'Attach Claude Code, Cursor, or Codex over Kestrel’s 0600 Unix socket (~/Library/Application Support/Kestrel/mcp.sock). Use --slim to trim schema overhead by ~67%.',
+  },
+  {
+    id: 'cdp',
+    title: 'Native CDP Bridge',
+    sub: 'Playwright & DevTools protocol',
+    filename: 'terminal',
+    code: `kestrel cdp serve --port 9222 --require-token`,
+    summary:
+      'Loopback-guarded Chrome DevTools Protocol bridge over native WKWebView with Origin validation, bearer token enforcement, and SSRF protection.',
+  },
+  {
+    id: 'bidi',
+    title: 'WebDriver BiDi',
+    sub: 'Origin-guarded session socket',
+    filename: 'terminal',
+    code: `kestrel bidi 9223`,
+    summary:
+      'Standards-aligned bidirectional browser control with bearer auth and cross-origin rejection enabled by default.',
+  },
+  {
+    id: 'fetch',
+    title: 'kestrel fetch',
+    sub: 'Markdown, AXTree, links, or text',
+    filename: 'terminal',
+    code: `kestrel fetch https://example.com --dump markdown`,
+    summary:
+      'Extract clean GFM Markdown, accessibility trees (@eN refs), links, or plain text with CaMeL prompt-injection quarantine and URL guards.',
+  },
+  {
+    id: 'redteam',
+    title: 'OWASP Red-Team & Audit',
+    sub: 'Verify ASI01–ASI10 & binary pins',
+    filename: 'terminal',
+    code: `kestrel redteam\nkestrel status\nkestrel pin /Applications/Kestrel.app/Contents/MacOS/kestrel`,
+    summary:
+      'Run the built-in 19-check OWASP Agentic Top 10 suite, verify the SHA-256 hash-chained JSONL audit log, and print supply-chain binary digests.',
+  },
+  {
+    id: 'vault',
+    title: 'Vault & Offline Import',
+    sub: 'AES-256-GCM · 0 outbound bytes',
+    filename: 'terminal',
+    code: `kestrel vault encrypt secrets.json\nkestrel import safari`,
+    summary:
+      'Encrypt local credentials with AES-256-GCM (PBKDF2-HMAC-SHA256, 600,000 rounds) and import history or bookmarks offline from existing browsers.',
+  },
+];
+
+const comparisons = [
+  { metric: 'Engine', kestrel: 'System WebKit', safari: 'System WebKit', orion: 'System WebKit', brave: 'Chromium', chrome: 'Chromium', firefox: 'Gecko' },
+  { metric: 'App Footprint', kestrel: '6.81 MB', safari: 'OS bundled', orion: '~200–250 MB', brave: '~250–400 MB', chrome: '~400–600 MB', firefox: '~500 MB' },
+  { metric: 'License', kestrel: 'Apache-2.0', safari: 'Closed', orion: 'Closed', brave: 'MPL-2.0', chrome: 'Closed', firefox: 'MPL-2.0' },
+  { metric: 'Telemetry', kestrel: '0 B', safari: 'Opt-in OS', orion: 'Zero', brave: 'Opt-out', chrome: 'High default', firefox: 'Opt-out' },
+  { metric: 'Agent Transports', kestrel: 'MCP, CDP, BiDi, WebMCP', safari: 'WebDriver', orion: 'None', brave: 'CDP flags', chrome: 'CDP', firefox: 'BiDi / Marionette' },
+  { metric: 'Injection Defense', kestrel: 'CaMeL + Touch ID HITL', safari: 'N/A', orion: 'N/A', brave: 'N/A', chrome: 'N/A', firefox: 'N/A' },
+];
+---
+
+<BaseLayout
+  title="Kestrel — Native macOS Browser for Local AI Agents"
+  description="A 6.81 MB native macOS 15.4+ browser built on system WebKit, adblock-rust 0.13 shields, and CaMeL prompt-injection boundaries. Zero telemetry. Apache-2.0."
+  path="/"
+>
+  <!-- Section 1: Hero -->
+  <section class="grid-band">
+    <div class="hero-stage">
+      <WireframeArcs />
+      <div class="hero-foreground">
+        <h1 class="hero-display">kestrel</h1>
+        <p class="hero-subtitle">
+          A 6.81 MB native macOS browser built on system WebKit, <span class="mono" style="white-space: nowrap;">adblock-rust</span> shields, and deterministic CaMeL boundaries for local AI agents.
+        </p>
+      </div>
+    </div>
+
+    <div class="grid-row">
+      <div class="grid-cell span-6">
+        <div class="hero-actions">
+          <a class="pill-button pill-button-primary" href="/download">
+            <span>Download {release.tag}</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+        </div>
+        <p class="body-small" style="margin-top: 1.25rem;">
+          macOS 15.4+ (Sequoia) · Apple Silicon (<span class="mono">arm64</span>) · <span class="mono">{release.dmgSize}</span> DMG · Apache-2.0
+        </p>
+      </div>
+      <div class="grid-cell span-6" style="padding: 1.5rem;">
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span>claude_desktop_config.json</span>
+            <button class="copy-btn" type="button" data-copy={`{\n  "mcpServers": {\n    "kestrel": {\n      "command": "/Applications/Kestrel.app/Contents/MacOS/kestrel",\n      "args": ["mcp", "--slim"]\n    }\n  }\n}`} aria-label="Copy claude_desktop_config.json">
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+          <pre tabindex="0" set:html={heroSnippetHtml} />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 2: Comparison Grid -->
+  <section class="grid-band" aria-labelledby="compare-heading">
+    <div class="section-header-cell">
+      <h2 id="compare-heading" class="section-display">Built small on purpose.</h2>
+      <p class="body-copy">
+        By linking system WebKit instead of bundling Chromium, Kestrel stays under 7 MB on disk while exposing native MCP, CDP, BiDi, and WebMCP interfaces.
+      </p>
+    </div>
+    <div class="table-wrap">
+      <table class="spec-table">
+        <thead>
+          <tr>
+            <th>Property</th>
+            <th class="col-kestrel">Kestrel</th>
+            <th>Safari</th>
+            <th>Orion</th>
+            <th>Brave</th>
+            <th>Chrome</th>
+            <th>Firefox</th>
+          </tr>
+        </thead>
+        <tbody>
+          {comparisons.map((row) => (
+            <tr>
+              <td>{row.metric}</td>
+              <td class="col-kestrel mono">{row.kestrel}</td>
+              <td>{row.safari}</td>
+              <td>{row.orion}</td>
+              <td>{row.brave}</td>
+              <td>{row.chrome}</td>
+              <td>{row.firefox}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Section 3: Architecture -->
+  <section class="grid-band" aria-labelledby="arch-heading">
+    <div class="grid-row">
+      <div class="grid-cell span-5 pattern-hash" style="display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;">
+        <div>
+          <h2 id="arch-heading" class="section-display">Architecture</h2>
+          <p class="body-copy" style="margin-top: 1.25rem;">
+            One native AppKit shell, one shared Rust core library, and one thin CLI binary. No Electron, no background updater daemons, no outbound telemetry.
+          </p>
+        </div>
+        <div>
+          <a class="pill-button" href="/docs/getting-started">
+            <span>Read architecture docs</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="grid-cell span-7">
+        <div class="arch-stack">
+          <div class="arch-layer">
+            <div class="arch-layer-name">KestrelApp (Swift 6)</div>
+            <div class="arch-layer-detail">
+              Native AppKit shell over system <span class="mono">WKWebView</span>
+              <p class="arch-layer-sub">Spaces, collapsing sidebar, Split View (1× / 2× / 4×), Peek overlay, Command Palette, Touch ID approval sheets, and Agent Activity Drawer.</p>
+            </div>
+          </div>
+          <div class="arch-layer">
+            <div class="arch-layer-name">libkestrel_core.dylib</div>
+            <div class="arch-layer-detail">
+              Shared Rust engine across 46 checked C ABI symbols
+              <p class="arch-layer-sub">3-layer <span class="mono">adblock-rust</span> shield, loopback DLP egress proxy, CaMeL dual-LLM boundary, SSRF URL guard, <span class="mono">flock</span> SHA-256 audit log, and AES-256-GCM vault.</p>
+            </div>
+          </div>
+          <div class="arch-layer">
+            <div class="arch-layer-name">kestrel CLI</div>
+            <div class="arch-layer-detail">
+              Thin binary linked onto <span class="mono">PATH</span> by Homebrew
+              <p class="arch-layer-sub"><span class="mono">mcp</span> (stdio / <span class="mono">--slim</span> / HTTP), <span class="mono">cdp</span>, <span class="mono">bidi</span>, <span class="mono">fetch</span>, <span class="mono">pool</span>, <span class="mono">vault</span>, <span class="mono">import</span>, <span class="mono">redteam</span>, <span class="mono">bench</span>, and <span class="mono">pin</span>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Agent Transports (Sidebar + Panel per DESIGN.md) -->
+  <section class="grid-band" aria-labelledby="transports-heading">
+    <div class="section-header-cell">
+      <h2 id="transports-heading" class="section-display">Examples</h2>
+      <p class="body-copy">
+        Real commands from <span class="mono">crates/kestrel-cli</span>. Every local transport enforces loopback binding, origin checks, and explicit authorization.
+      </p>
+    </div>
+
+    <div class="examples-shell">
+      <div class="examples-sidebar" role="tablist" aria-label="Agent transport examples">
+        {examples.map((item, idx) => (
+          <button
+            type="button"
+            role="tab"
+            id={`tab-${item.id}`}
+            aria-controls={`panel-${item.id}`}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            tabindex={idx === 0 ? 0 : -1}
+            data-example-tab={item.id}
+            class:list={['example-tab', idx === 0 && 'is-active']}
+          >
+            <span>
+              <span class="example-tab-title">{item.title}</span>
+              <span class="example-tab-sub">{item.sub}</span>
+            </span>
+            <span class="example-chevron" aria-hidden="true">›</span>
+          </button>
+        ))}
+      </div>
+
+      <div class="examples-content">
+        {examples.map((item, idx) => (
+          <div
+            role="tabpanel"
+            id={`panel-${item.id}`}
+            aria-labelledby={`tab-${item.id}`}
+            data-example-panel={item.id}
+            class="example-panel"
+            hidden={idx !== 0}
+          >
+            <CodePanel title={item.filename} copyText={item.code}>
+              {item.code}
+            </CodePanel>
+            <p class="body-copy" style="margin-top: 1.5rem;">{item.summary}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 5: CaMeL Security Engine -->
+  <section class="grid-band" aria-labelledby="camel-heading">
+    <div class="grid-row">
+      <div class="grid-cell span-6">
+        <h2 id="camel-heading" class="section-display">CaMeL security boundary.</h2>
+        <p class="body-copy" style="margin-top: 1.25rem;">
+          Web content is untrusted input. Kestrel enforces a Privileged / Quarantined dual-LLM split in Rust so page text cannot hijack privileged actions.
+        </p>
+        <div style="margin-top: 2rem;">
+          <a class="pill-button" href="/docs/camel-security">
+            <span>Inspect threat model</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="grid-cell span-6">
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span>policy profiles</span>
+            <span class="accent-text">fail-closed</span>
+          </div>
+          <pre tabindex="0"><span class="tok-key">readonly</span>   <span class="tok-com"># Navigate and extract; no mutating actions</span>
+<span class="tok-key">trusted</span>    <span class="tok-com"># Taint-checked flows; HITL Touch ID on irreversible steps</span>
+<span class="tok-key">lockdown</span>   <span class="tok-com"># JavaScript disabled; strict URL &amp; origin isolation</span>
+
+<span class="tok-com"># Unknown profile names fail closed to lockdown.</span>
+<span class="tok-com"># Persuasion prose is stripped before Touch ID approval sheets.</span>
+<span class="tok-com"># Audit log: flock-serialized, SHA-256 hash-chained JSONL.</span></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 6: 3-Layer Adblock Shield & DLP Proxy -->
+  <section class="grid-band" aria-labelledby="shield-heading">
+    <div class="grid-row">
+      <div class="grid-cell span-5 pattern-hash" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;">
+        <div>
+          <h2 id="shield-heading" class="section-display">Three-layer shield.</h2>
+          <p class="body-copy" style="margin-top: 1.25rem;">
+            Compiled native content rules, isolated cosmetic filtering, and a loopback DLP proxy working together before bytes leave your Mac.
+          </p>
+        </div>
+        <div>
+          <a class="pill-button" href="/docs/shields-and-proxy">
+            <span>Read shield docs</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+      <div class="grid-cell span-7" style="padding: 0;">
+        <div style="padding: 1.75rem 2rem; border-bottom: 1px solid var(--border-subtle);">
+          <h3 class="panel-heading">Native Content Rules</h3>
+          <p class="body-small">
+            <span class="mono">brave/adblock-rust 0.13</span> compiles filter lists into up to 5 WebKit <span class="mono">WKContentRuleList</span> slots (<span class="mono">750,000</span> rule cap) cached as bytecode.
+          </p>
+        </div>
+        <div style="padding: 1.75rem 2rem; border-bottom: 1px solid var(--border-subtle);">
+          <h3 class="panel-heading">Isolated Scriptlets</h3>
+          <p class="body-small">
+            Cosmetic filters and minimal scriptlets execute in an isolated content world without exposing privileged browser APIs or page credentials.
+          </p>
+        </div>
+        <div style="padding: 1.75rem 2rem;">
+          <h3 class="panel-heading">Loopback DLP Proxy</h3>
+          <p class="body-small">
+            Token-authenticated <span class="mono">127.0.0.1</span> egress proxy (<span class="mono">407</span> auth guard) blocks SSRF, metadata endpoints, and encoded CometJacking payloads.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: Verified Evidence (replaces DESIGN.md Testimonials with real measurements) -->
+  <section class="grid-band pattern-dots" aria-labelledby="evidence-heading">
+    <div class="section-header-cell" style="background: rgba(10, 10, 10, 0.85);">
+      <h2 id="evidence-heading" class="section-display">Verified on every build.</h2>
+      <p class="body-copy">
+        Numbers captured locally from <span class="mono">scripts/verify-metrics.sh</span> and <span class="mono">make test</span> on Apple Silicon. No synthetic claims or anonymous quotes.
+      </p>
+    </div>
+
+    <div class="grid-row">
+      <div class="grid-cell span-4">
+        <article class="evidence-card">
+          <div>
+            <p class="evidence-metric">6.48 µs</p>
+            <p class="body-small" style="margin-top: 0.75rem;">
+              Average <span class="mono">adblock-rust</span> lookup latency measured by <span class="mono">kestrel bench</span> (SLA target &lt; 15 µs).
+            </p>
+          </div>
+          <div class="evidence-source">
+            <span class="mono">kestrel bench</span>
+            <span>Passed</span>
+          </div>
+        </article>
+      </div>
+      <div class="grid-cell span-4">
+        <article class="evidence-card">
+          <div>
+            <p class="evidence-metric">0% bypass</p>
+            <p class="body-small" style="margin-top: 0.75rem;">
+              19 of 19 OWASP Agentic Top 10 (ASI01–ASI10) red-team probes blocked in the isolated release runner.
+            </p>
+          </div>
+          <div class="evidence-source">
+            <span class="mono">kestrel redteam</span>
+            <span>19 / 19</span>
+          </div>
+        </article>
+      </div>
+      <div class="grid-cell span-4">
+        <article class="evidence-card">
+          <div>
+            <p class="evidence-metric">0 bytes</p>
+            <p class="body-small" style="margin-top: 0.75rem;">
+              Outbound telemetry measured by <span class="mono">kestrel status</span>. Update checks are strictly opt-in and user-triggered.
+            </p>
+          </div>
+          <div class="evidence-source">
+            <span class="mono">telemetry_bytes</span>
+            <span>== 0</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="grid-row grid-cell-top">
+      <div class="grid-cell span-3 pattern-hash" style="display: flex; align-items: center; justify-content: center;">
+        <span class="marker-ring" aria-hidden="true">v{release.version}</span>
+      </div>
+      <div class="grid-cell span-5">
+        <article class="evidence-card">
+          <div>
+            <p class="evidence-metric">339 tests</p>
+            <p class="body-small" style="margin-top: 0.75rem;">
+              61 <span class="mono">kestrel-core</span> unit tests, 50 <span class="mono">kestrel-cli</span> tests, and 228 Swift Testing checks across 11 suites.
+            </p>
+          </div>
+          <div class="evidence-source">
+            <span class="mono">cargo test + make test-swift</span>
+            <span>46 / 46 ABI</span>
+          </div>
+        </article>
+      </div>
+      <div class="grid-cell span-4">
+        <article class="evidence-card">
+          <div>
+            <p class="evidence-metric">15 ms</p>
+            <p class="body-small" style="margin-top: 0.75rem;">
+              Cold <span class="mono">kestrel status</span> CLI startup latency with Hardened Runtime signature verification passing.
+            </p>
+          </div>
+          <div class="evidence-source">
+            <span class="mono">verify-metrics.sh</span>
+            <span>{release.dmgSize} DMG</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 8: Vault, Import, Trade-offs & Final Install -->
+  <section class="grid-band" aria-labelledby="install-heading">
+    <div class="grid-row">
+      <div class="grid-cell span-6">
+        <h2 id="install-heading" class="section-display">Local-first, honest limits.</h2>
+        <p class="body-copy" style="margin-top: 1.25rem;">
+          Kestrel ships an AES-256-GCM vault (PBKDF2-HMAC-SHA256, 600,000 rounds), upfront <span class="mono">manifest.json</span> auditing for curated <span class="mono">WKWebExtension</span> installs, and offline imports from Arc, Chrome, Safari, Brave, Firefox, Zen, and Dia.
+        </p>
+        <p class="body-small" style="margin-top: 1rem;">
+          <strong style="color: var(--ink);">Trade-offs:</strong> macOS 15.4+ Apple Silicon only, no cloud sync, and <span class="mono">{release.tag}</span> is ad-hoc signed — run <span class="mono">xattr -cr /Applications/Kestrel.app</span> on first launch. Native WebAuthn Passkeys require Apple’s provisioned browser entitlement and are disabled in ad-hoc builds.
+        </p>
+      </div>
+      <div class="grid-cell span-6" style="display: flex; flex-direction: column; justify-content: center; gap: 1.25rem;">
+        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem;">
+          <a class="pill-button pill-button-primary" href="/download">
+            <span>Download page &amp; SHA-256</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+          <a class="pill-button" href={REPO_URL}>
+            <span>Source on GitHub</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

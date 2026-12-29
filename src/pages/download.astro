@@ -1,0 +1,102 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyCommand from '../components/CopyCommand.astro';
+import CodePanel from '../components/CodePanel.astro';
+import {
+  GATEKEEPER_CMD,
+  HOMEBREW_ONELINE_CMD,
+  HOMEBREW_UPGRADE_CMD,
+  RELEASES_URL,
+  getLatestRelease,
+} from '../lib/github';
+
+const release = await getLatestRelease();
+---
+
+<BaseLayout
+  title={`Download Kestrel ${release.tag} — macOS Apple Silicon`}
+  description="Download the Kestrel macOS DMG or install via Homebrew. Verify SHA-256 checksums and clear macOS Gatekeeper quarantine for ad-hoc signed releases."
+  path="/download"
+>
+  <section class="grid-band">
+    <div class="section-header-cell">
+      <h1 class="hero-display">Download</h1>
+      <p class="body-copy">
+        macOS 15.4+ (Sequoia) on Apple Silicon (<span class="mono">arm64</span>). Zero telemetry. Apache-2.0.
+      </p>
+    </div>
+
+    <div class="grid-row">
+      <div class="grid-cell span-7">
+        <h2 class="panel-heading">Install via Homebrew</h2>
+        <p class="body-small" style="margin-bottom: 1.25rem;">
+          Installs <span class="mono">Kestrel.app</span> into <span class="mono">/Applications</span> and links the <span class="mono">kestrel</span> CLI onto your <span class="mono">PATH</span>.
+        </p>
+        <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+
+        <h2 class="panel-heading" style="margin-top: 2.5rem;">Upgrade later</h2>
+        <CopyCommand command={HOMEBREW_UPGRADE_CMD} />
+
+        <h2 class="panel-heading" style="margin-top: 2.5rem;">Direct DMG download</h2>
+        <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem;">
+          <a class="pill-button pill-button-primary" href={release.dmgUrl}>
+            <span>Download {release.dmgName}</span>
+            <span aria-hidden="true">↓</span>
+          </a>
+          <a class="pill-button" href={release.releaseNotesUrl}>
+            <span>Release notes</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="grid-cell span-5">
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span>Release metadata</span>
+            <span class="accent-text">{release.source === 'github' ? 'live' : 'seeded'}</span>
+          </div>
+          <pre tabindex="0"><span class="tok-key">Version:</span>      {release.tag}
+<span class="tok-key">Published:</span>    {release.publishedAt}
+<span class="tok-key">Asset:</span>        {release.dmgName}
+<span class="tok-key">Size:</span>         {release.dmgSize}
+<span class="tok-key">Architecture:</span> arm64 (Apple Silicon)
+<span class="tok-key">Min macOS:</span>    15.4 (Sequoia)
+<span class="tok-key">Signing:</span>      Ad-hoc (not notarized)</pre>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+          <CodePanel title="SHA-256 checksum" copyText={release.sha256}>
+            {release.sha256}
+          </CodePanel>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="grid-band">
+    <div class="grid-row">
+      <div class="grid-cell span-6">
+        <h2 class="panel-heading">First-launch Gatekeeper step</h2>
+        <p class="body-small" style="margin-bottom: 1.25rem;">
+          Because <span class="mono">{release.tag}</span> is ad-hoc signed without an Apple Developer ID certificate, macOS quarantine blocks the first open. Clear the quarantine flag once:
+        </p>
+        <CopyCommand command={GATEKEEPER_CMD} />
+        <p class="body-small" style="margin-top: 1.25rem;">
+          Or open <strong>Kestrel</strong> once, click <strong>Done</strong>, and allow it under <strong>System Settings → Privacy &amp; Security → Security → Open Anyway</strong>.
+        </p>
+      </div>
+      <div class="grid-cell span-6">
+        <h2 class="panel-heading">Verify download integrity</h2>
+        <CodePanel
+          title="terminal"
+          copyText={`shasum -a 256 ~/Downloads/${release.dmgName}`}
+        >shasum -a 256 ~/Downloads/{release.dmgName}
+<span class="tok-com"># expect: {release.sha256}</span></CodePanel>
+        <p class="body-small" style="margin-top: 1.25rem;">
+          All tagged releases and checksum files are archived on <a href={RELEASES_URL} style="color: var(--accent); text-decoration: underline;">GitHub Releases</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

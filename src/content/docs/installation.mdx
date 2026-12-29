@@ -1,0 +1,45 @@
+---
+title: Installation
+description: Install Kestrel with Homebrew or direct DMG, verify SHA-256 checksums, and clear Gatekeeper quarantine.
+section: Start
+order: 2
+---
+
+## Install via Homebrew (Recommended)
+
+```bash
+brew install --cask suryanshp1/tap/kestrel
+```
+
+This installs `Kestrel.app` into `/Applications` and links the `kestrel` CLI on your `PATH`.
+
+## First-Launch Gatekeeper Notice
+
+`v0.1.0` builds are **ad-hoc signed** (not notarized with a paid Apple Developer ID). If macOS Gatekeeper blocks the first launch, clear the quarantine attribute once:
+
+```bash
+xattr -cr /Applications/Kestrel.app
+```
+
+Alternatively, open **Kestrel** once, click **Done**, then allow it under **System Settings → Privacy & Security → Security → Open Anyway**.
+
+## Direct DMG & Checksum Verification
+
+Download `Kestrel-0.1.0-arm64.dmg` from [`/download`](/download) or GitHub Releases and verify its checksum before dragging to `/Applications`:
+
+```bash
+shasum -a 256 ~/Downloads/Kestrel-0.1.0-arm64.dmg
+```
+
+## Upgrade & Uninstall
+
+```bash
+# Upgrade
+brew update && brew upgrade --cask kestrel
+
+# Uninstall app and CLI symlink
+brew uninstall --cask kestrel
+
+# Uninstall and remove all local data, caches, preferences, and WebKit state
+brew uninstall --cask --zap kestrel
+```

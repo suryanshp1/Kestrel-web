@@ -1,0 +1,13 @@
+---
+interface Props {
+  showName?: boolean;
+}
+const { showName = true } = Astro.props;
+---
+
+<span class="brand-link">
+  <span class="brand-mark" aria-hidden="true">
+    <img src="/icon.png" alt="" width="22" height="22" />
+  </span>
+  {showName && <span>kestrel</span>}
+</span>

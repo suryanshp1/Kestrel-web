@@ -1,0 +1,27 @@
+---
+title: Vault & Offline Import
+description: Encrypt local credentials with AES-256-GCM and import browser data offline with zero outbound requests.
+section: Workflows
+order: 6
+---
+
+## Zero-Knowledge Local Vault
+
+Kestrel encrypts local secrets with **AES-256-GCM** using **PBKDF2-HMAC-SHA256** (`600,000` iterations, v2 format with v1 read compatibility).
+
+```bash
+kestrel vault encrypt secrets.json
+kestrel vault decrypt secrets.json.enc
+```
+
+## Offline Browser Importer
+
+Import bookmarks and local history directly from disk without transmitting data over the network:
+
+```bash
+kestrel import safari
+kestrel import chrome
+kestrel import arc
+```
+
+Supported sources include Arc, Chrome, Safari, Brave, Firefox, Zen, and Dia.

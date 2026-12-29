@@ -19,9 +19,7 @@ At build time, `src/lib/github.ts` reads the latest published release from `sury
 
 ```text
 suryanshp1/Kestrel (tag vX.Y.Z)
-  ├─▶ suryanshp1/homebrew-tap (Casks/kestrel.rb)
-  └─▶ repository_dispatch: release_published
-        └─▶ .github/workflows/deploy.yml → wrangler pages deploy dist
+  └─▶ suryanshp1/homebrew-tap (Casks/kestrel.rb)
 ```
 
 ## Related Repositories

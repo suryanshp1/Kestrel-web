@@ -1,7 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
 import CodePanel from '../components/CodePanel.astro';
 import CopyCommand from '../components/CopyCommand.astro';
+import FootprintChart from '../components/FootprintChart.astro';
+import ScreenshotTour, { type TourSlide } from '../components/ScreenshotTour.astro';
 import WireframeArcs from '../components/WireframeArcs.astro';
 import {
   HOMEBREW_ONELINE_CMD,
@@ -10,6 +13,69 @@ import {
 } from '../lib/github';
 
 const release = await getLatestRelease();
+
+const tourSlides: TourSlide[] = [
+  {
+    id: 'shields',
+    title: 'Adblock Shields',
+    sub: 'adblock-rust 0.13 + 5 lists',
+    url: 'kestrel://start#shields',
+    src: '/screenshots/shields.webp',
+    alt: 'Kestrel Shields dashboard displaying EasyList, EasyPrivacy, Peter Lowe, uBlock Annoyances, and Custom User Rules with 0 B data sent',
+    caption: 'Three-layer shield dashboard: 5 built-in filter lists, per-site pause controls, and 0 B sent outbound.',
+    tag: 'Privacy',
+  },
+  {
+    id: 'webmcp',
+    title: 'W3C WebMCP Demo',
+    sub: 'Same-origin registerTool() API',
+    url: 'kestrel://webmcp-demo',
+    src: '/screenshots/webmcp.webp',
+    alt: 'Kestrel W3C WebMCP demo page showing registered estimate_token_savings and workspace_info tools with invocation history',
+    caption: 'Built-in WebMCP demo registering same-origin tools callable locally via kestrel mcp --slim.',
+    tag: 'Agents',
+  },
+  {
+    id: 'automation',
+    title: 'Automation & CaMeL',
+    sub: 'Per-Space profiles + kill switch',
+    url: 'kestrel://start#automation',
+    src: '/screenshots/automation.webp',
+    alt: 'Kestrel Automation settings showing Read-only permission profile selector, Stop agents kill switch, and CaMeL safety rule tester',
+    caption: 'Optional automation controls with Read-only default, Space-scoped profiles, CaMeL gate tester, and one-click Stop agents.',
+    tag: 'Safety',
+  },
+  {
+    id: 'extensions',
+    title: 'Extensions Auditor',
+    sub: 'Curated WKWebExtension MV3',
+    url: 'kestrel://start#extensions',
+    src: '/screenshots/extensions.webp',
+    alt: 'Kestrel Extensions compatibility list showing Bitwarden, 1Password, Proton Pass, Dark Reader, Refined GitHub, Vimium, Zotero, and SponsorBlock',
+    caption: 'Upfront manifest.json auditing for curated Manifest V3 extensions running on Apple WKWebExtension.',
+    tag: 'Native',
+  },
+  {
+    id: 'import',
+    title: 'Offline Import',
+    sub: 'Arc, Chrome, Safari, Brave & more',
+    url: 'kestrel://start#import',
+    src: '/screenshots/import.webp',
+    alt: 'Kestrel offline importer listing Arc, Google Chrome, Safari, Brave, Dia, Firefox, and Zen Browser with nothing uploaded',
+    caption: 'Reads bookmarks and folders directly from local browser stores on this Mac — zero outbound bytes.',
+    tag: 'Local',
+  },
+  {
+    id: 'home',
+    title: 'Start Hub',
+    sub: 'Clean dark new-tab canvas',
+    url: 'kestrel://start',
+    src: '/screenshots/home.webp',
+    alt: 'Kestrel native start hub showing Personal space indicator, quick-access site grid, and privacy status footer',
+    caption: 'Local-only start hub with Space context, quick-access tiles, and ad & tracker blocking active offline.',
+    tag: 'Human',
+  },
+];
 
 const heroSnippetHtml = `<span class="tok-com">// 0600 Unix socket · 10 slim tools</span>
 {
@@ -95,6 +161,14 @@ const comparisons = [
   { metric: 'Agent Transports', kestrel: 'MCP, CDP, BiDi, WebMCP', safari: 'WebDriver', orion: 'None', brave: 'CDP flags', chrome: 'CDP', firefox: 'BiDi / Marionette' },
   { metric: 'Injection Defense', kestrel: 'CaMeL + Touch ID HITL', safari: 'N/A', orion: 'N/A', brave: 'N/A', chrome: 'N/A', firefox: 'N/A' },
 ];
+
+const lightboxData = tourSlides.map((s) => ({
+  src: s.src,
+  alt: s.alt,
+  url: s.url,
+  title: s.title,
+  caption: s.caption,
+}));
 ---
 
 <BaseLayout
@@ -102,52 +176,91 @@ const comparisons = [
   description="A 6.81 MB native macOS 15.4+ browser built on system WebKit, adblock-rust 0.13 shields, and CaMeL prompt-injection boundaries. Zero telemetry. Apache-2.0."
   path="/"
 >
-  <!-- Section 1: Hero -->
+  <!-- Section 1: Hero + Real Browser Showcase -->
   <section class="grid-band">
     <div class="hero-stage">
       <WireframeArcs />
-      <div class="hero-foreground">
-        <h1 class="hero-display">kestrel</h1>
-        <p class="hero-subtitle">
-          A 6.81 MB native macOS browser built on system WebKit, <span class="mono" style="white-space: nowrap;">adblock-rust</span> shields, and deterministic CaMeL boundaries for local AI agents.
-        </p>
+      <div class="hero-layout">
+        <div class="hero-foreground">
+          <h1 class="hero-display">kestrel</h1>
+          <p class="hero-subtitle">
+            A 6.81 MB native macOS browser built on system WebKit, <span class="mono" style="white-space: nowrap;">adblock-rust</span> shields, and deterministic CaMeL boundaries for local AI agents.
+          </p>
+          <div class="hero-actions" style="margin-top: 2rem;">
+            <a class="pill-button pill-button-primary" href="/download">
+              <span>Download {release.tag}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            <CopyCommand command={HOMEBREW_ONELINE_CMD} />
+          </div>
+          <p class="body-small" style="margin-top: 1.15rem;">
+            macOS 15.4+ (Sequoia) · Apple Silicon (<span class="mono">arm64</span>) · <span class="mono">{release.dmgSize}</span> DMG · Apache-2.0
+          </p>
+        </div>
+
+        <div class="hero-showcase">
+          <div class="hero-showcase-glow" aria-hidden="true"></div>
+          <BrowserFrame
+            src="/screenshots/home.webp"
+            alt="Kestrel native macOS start hub showing Personal space, quick-access grid, and offline privacy footer"
+            url="kestrel://start"
+            eager={true}
+            lightboxIndex={5}
+          />
+          <p class="hero-capture-note">
+            Real WebKit render captured from Kestrel {release.tag} on Apple Silicon · click to inspect
+          </p>
+        </div>
       </div>
     </div>
 
-    <div class="grid-row">
-      <div class="grid-cell span-6">
-        <div class="hero-actions">
-          <a class="pill-button pill-button-primary" href="/download">
-            <span>Download {release.tag}</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-          <CopyCommand command={HOMEBREW_ONELINE_CMD} />
-        </div>
-        <p class="body-small" style="margin-top: 1.25rem;">
-          macOS 15.4+ (Sequoia) · Apple Silicon (<span class="mono">arm64</span>) · <span class="mono">{release.dmgSize}</span> DMG · Apache-2.0
-        </p>
+    <div class="proof-strip" aria-label="Verified release specifications">
+      <div class="proof-item">
+        <span class="proof-value mono">6.81 MB</span>
+        <span class="proof-label">Installed .app bundle</span>
       </div>
-      <div class="grid-cell span-6" style="padding: 1.5rem;">
-        <div class="code-panel">
-          <div class="code-panel-bar">
-            <span>claude_desktop_config.json</span>
-            <button class="copy-btn" type="button" data-copy={`{\n  "mcpServers": {\n    "kestrel": {\n      "command": "/Applications/Kestrel.app/Contents/MacOS/kestrel",\n      "args": ["mcp", "--slim"]\n    }\n  }\n}`} aria-label="Copy claude_desktop_config.json">
-              <span data-copy-label>Copy</span>
-            </button>
-          </div>
-          <pre tabindex="0" set:html={heroSnippetHtml} />
-        </div>
+      <div class="proof-item">
+        <span class="proof-value mono">3.2 MB</span>
+        <span class="proof-label">Compressed arm64 DMG</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-value mono">8.0 µs</span>
+        <span class="proof-label">adblock-rust lookup</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-value mono">19 / 19</span>
+        <span class="proof-label">OWASP ASI probes blocked</span>
+      </div>
+      <div class="proof-item">
+        <span class="proof-value mono">0 B</span>
+        <span class="proof-label">Outbound telemetry</span>
       </div>
     </div>
   </section>
 
-  <!-- Section 2: Comparison Grid -->
+  <!-- Section 2: Interactive Screenshot Tour -->
+  <section class="grid-band" aria-labelledby="tour-heading">
+    <div class="section-header-cell">
+      <h2 id="tour-heading" class="section-display">Inside Kestrel.</h2>
+      <p class="body-copy">
+        Six real Retina captures taken directly from an isolated <span class="mono">Kestrel {release.tag}</span> window — zero mockups, zero personal data. Select any view or expand to inspect pixels full size.
+      </p>
+    </div>
+
+    <ScreenshotTour slides={tourSlides} />
+  </section>
+
+  <!-- Section 3: Comparison Grid + Visual Footprint Chart -->
   <section class="grid-band" aria-labelledby="compare-heading">
     <div class="section-header-cell">
       <h2 id="compare-heading" class="section-display">Built small on purpose.</h2>
       <p class="body-copy">
         By linking system WebKit instead of bundling Chromium, Kestrel stays under 7 MB on disk while exposing native MCP, CDP, BiDi, and WebMCP interfaces.
       </p>
+    </div>
+
+    <div class="grid-cell" style="border-right: 0; border-bottom: 1px solid var(--border-subtle);">
+      <FootprintChart />
     </div>
     <div class="table-wrap">
       <table class="spec-table">
@@ -179,7 +292,7 @@ const comparisons = [
     </div>
   </section>
 
-  <!-- Section 3: Architecture -->
+  <!-- Section 4: Architecture + Quick Attach -->
   <section class="grid-band" aria-labelledby="arch-heading">
     <div class="grid-row">
       <div class="grid-cell span-5 pattern-hash" style="display: flex; flex-direction: column; justify-content: space-between; gap: 2rem;">
@@ -189,6 +302,22 @@ const comparisons = [
             One native AppKit shell, one shared Rust core library, and one thin CLI binary. No Electron, no background updater daemons, no outbound telemetry.
           </p>
         </div>
+
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span>claude_desktop_config.json</span>
+            <button
+              class="copy-btn"
+              type="button"
+              data-copy={mcpConfig}
+              aria-label="Copy claude_desktop_config.json"
+            >
+              <span data-copy-label>Copy</span>
+            </button>
+          </div>
+          <pre tabindex="0" set:html={heroSnippetHtml} />
+        </div>
+
         <div>
           <a class="pill-button" href="/docs/getting-started">
             <span>Read architecture docs</span>
@@ -196,7 +325,8 @@ const comparisons = [
           </a>
         </div>
       </div>
-      <div class="grid-cell span-7">
+
+      <div class="grid-cell span-7" style="display: flex; flex-direction: column; justify-content: center;">
         <div class="arch-stack">
           <div class="arch-layer">
             <div class="arch-layer-name">KestrelApp (Swift 6)</div>
@@ -224,7 +354,7 @@ const comparisons = [
     </div>
   </section>
 
-  <!-- Section 4: Agent Transports (Sidebar + Panel per DESIGN.md) -->
+  <!-- Section 5: Agent Transports (Sidebar + Panel per DESIGN.md) -->
   <section class="grid-band" aria-labelledby="transports-heading">
     <div class="section-header-cell">
       <h2 id="transports-heading" class="section-display">Examples</h2>
@@ -275,7 +405,7 @@ const comparisons = [
     </div>
   </section>
 
-  <!-- Section 5: CaMeL Security Engine -->
+  <!-- Section 6: CaMeL Security Engine -->
   <section class="grid-band" aria-labelledby="camel-heading">
     <div class="grid-row">
       <div class="grid-cell span-6">
@@ -283,15 +413,7 @@ const comparisons = [
         <p class="body-copy" style="margin-top: 1.25rem;">
           Web content is untrusted input. Kestrel enforces a Privileged / Quarantined dual-LLM split in Rust so page text cannot hijack privileged actions.
         </p>
-        <div style="margin-top: 2rem;">
-          <a class="pill-button" href="/docs/camel-security">
-            <span>Inspect threat model</span>
-            <span aria-hidden="true">→</span>
-          </a>
-        </div>
-      </div>
-      <div class="grid-cell span-6">
-        <div class="code-panel">
+        <div class="code-panel" style="margin-top: 1.75rem;">
           <div class="code-panel-bar">
             <span>policy profiles</span>
             <span class="accent-text">fail-closed</span>
@@ -301,97 +423,118 @@ const comparisons = [
 <span class="tok-key">lockdown</span>   <span class="tok-com"># JavaScript disabled; strict URL &amp; origin isolation</span>
 
 <span class="tok-com"># Unknown profile names fail closed to lockdown.</span>
-<span class="tok-com"># Persuasion prose is stripped before Touch ID approval sheets.</span>
-<span class="tok-com"># Audit log: flock-serialized, SHA-256 hash-chained JSONL.</span></pre>
+<span class="tok-com"># Persuasion prose is stripped before Touch ID approval sheets.</span></pre>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 6: 3-Layer Adblock Shield & DLP Proxy -->
-  <section class="grid-band" aria-labelledby="shield-heading">
-    <div class="grid-row">
-      <div class="grid-cell span-5 pattern-hash" style="display: flex; flex-direction: column; justify-content: space-between; gap: 1.5rem;">
-        <div>
-          <h2 id="shield-heading" class="section-display">Three-layer shield.</h2>
-          <p class="body-copy" style="margin-top: 1.25rem;">
-            Compiled native content rules, isolated cosmetic filtering, and a loopback DLP proxy working together before bytes leave your Mac.
-          </p>
-        </div>
-        <div>
-          <a class="pill-button" href="/docs/shields-and-proxy">
-            <span>Read shield docs</span>
+        <div style="margin-top: 1.75rem;">
+          <a class="pill-button" href="/docs/camel-security">
+            <span>Inspect threat model</span>
             <span aria-hidden="true">→</span>
           </a>
         </div>
       </div>
-      <div class="grid-cell span-7" style="padding: 0;">
-        <div style="padding: 1.75rem 2rem; border-bottom: 1px solid var(--border-subtle);">
+
+      <div class="grid-cell span-6" style="display: flex; flex-direction: column; justify-content: center;">
+        <BrowserFrame
+          src="/screenshots/automation.webp"
+          alt="Kestrel Automation panel showing Space permission profile defaulting to Read-only and one-click Stop agents button"
+          url="kestrel://start#automation"
+          lightboxIndex={2}
+          caption="Permission profiles default to Read-only with a one-click Stop agents kill switch."
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 7: 3-Layer Adblock Shield & DLP Proxy -->
+  <section class="grid-band" aria-labelledby="shield-heading">
+    <div class="grid-row">
+      <div class="grid-cell span-6 pattern-hash" style="display: flex; flex-direction: column; justify-content: center;">
+        <BrowserFrame
+          src="/screenshots/shields.webp"
+          alt="Kestrel Shields page with 5 built-in adblock-rust filter lists and 0 B data sent"
+          url="kestrel://start#shields"
+          lightboxIndex={0}
+          caption="Built-in filter lists active offline with zero outbound telemetry."
+        />
+      </div>
+
+      <div class="grid-cell span-6" style="padding: 0; display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="padding: 2rem; border-bottom: 1px solid var(--border-subtle);">
+          <h2 id="shield-heading" class="section-display" style="font-size: clamp(2rem, 3.8vw, 3.25rem);">Three-layer shield.</h2>
+          <p class="body-copy" style="margin-top: 1rem;">
+            Compiled native content rules, isolated cosmetic filtering, and a loopback DLP proxy working together before bytes leave your Mac.
+          </p>
+        </div>
+        <div style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-subtle);">
           <h3 class="panel-heading">Native Content Rules</h3>
           <p class="body-small">
             <span class="mono">brave/adblock-rust 0.13</span> compiles filter lists into up to 5 WebKit <span class="mono">WKContentRuleList</span> slots (<span class="mono">750,000</span> rule cap) cached as bytecode.
           </p>
         </div>
-        <div style="padding: 1.75rem 2rem; border-bottom: 1px solid var(--border-subtle);">
+        <div style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--border-subtle);">
           <h3 class="panel-heading">Isolated Scriptlets</h3>
           <p class="body-small">
             Cosmetic filters and minimal scriptlets execute in an isolated content world without exposing privileged browser APIs or page credentials.
           </p>
         </div>
-        <div style="padding: 1.75rem 2rem;">
+        <div style="padding: 1.5rem 2rem;">
           <h3 class="panel-heading">Loopback DLP Proxy</h3>
           <p class="body-small">
             Token-authenticated <span class="mono">127.0.0.1</span> egress proxy (<span class="mono">407</span> auth guard) blocks SSRF, metadata endpoints, and encoded CometJacking payloads.
           </p>
+          <div style="margin-top: 1.25rem;">
+            <a class="pill-button" href="/docs/shields-and-proxy">
+              <span>Read shield docs</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Section 7: Verified Evidence (replaces DESIGN.md Testimonials with real measurements) -->
+  <!-- Section 8: Verified Evidence (asymmetric layout, zero triplet) -->
   <section class="grid-band pattern-dots" aria-labelledby="evidence-heading">
-    <div class="section-header-cell" style="background: rgba(10, 10, 10, 0.85);">
+    <div class="section-header-cell" style="background: rgba(10, 10, 10, 0.88);">
       <h2 id="evidence-heading" class="section-display">Verified on every build.</h2>
       <p class="body-copy">
-        Numbers captured locally from <span class="mono">scripts/verify-metrics.sh</span> and <span class="mono">make test</span> on Apple Silicon. No synthetic claims or anonymous quotes.
+        Numbers captured locally from <span class="mono">kestrel bench</span>, <span class="mono">kestrel status</span>, and <span class="mono">make test</span> on Apple Silicon. No synthetic claims or anonymous quotes.
       </p>
     </div>
 
-    <div class="grid-row">
-      <div class="grid-cell span-4">
+    <div class="evidence-bento">
+      <article class="evidence-card evidence-lead">
+        <div>
+          <p class="evidence-metric evidence-metric-xl">0% bypass</p>
+          <p class="body-copy" style="margin-top: 1rem;">
+            19 of 19 OWASP Agentic Top 10 (ASI01–ASI10) red-team probes blocked in the isolated release runner, with <span class="mono">flock</span>-serialized SHA-256 hash-chained JSONL audit verification passing on every run.
+          </p>
+        </div>
+        <div class="evidence-source">
+          <span class="mono">kestrel redteam · kestrel status</span>
+          <span class="accent-text">19 / 19 blocked</span>
+        </div>
+      </article>
+
+      <div class="evidence-stack">
         <article class="evidence-card">
           <div>
-            <p class="evidence-metric">6.48 µs</p>
-            <p class="body-small" style="margin-top: 0.75rem;">
-              Average <span class="mono">adblock-rust</span> lookup latency measured by <span class="mono">kestrel bench</span> (SLA target &lt; 15 µs).
+            <p class="evidence-metric">8.0 µs</p>
+            <p class="body-small" style="margin-top: 0.6rem;">
+              Measured <span class="mono">adblock-rust</span> lookup latency across 1,000 iterations (<span class="mono">sla_target_us: 15.0</span>).
             </p>
           </div>
           <div class="evidence-source">
             <span class="mono">kestrel bench</span>
-            <span>Passed</span>
+            <span>SLA pass</span>
           </div>
         </article>
-      </div>
-      <div class="grid-cell span-4">
-        <article class="evidence-card">
-          <div>
-            <p class="evidence-metric">0% bypass</p>
-            <p class="body-small" style="margin-top: 0.75rem;">
-              19 of 19 OWASP Agentic Top 10 (ASI01–ASI10) red-team probes blocked in the isolated release runner.
-            </p>
-          </div>
-          <div class="evidence-source">
-            <span class="mono">kestrel redteam</span>
-            <span>19 / 19</span>
-          </div>
-        </article>
-      </div>
-      <div class="grid-cell span-4">
+
         <article class="evidence-card">
           <div>
             <p class="evidence-metric">0 bytes</p>
-            <p class="body-small" style="margin-top: 0.75rem;">
-              Outbound telemetry measured by <span class="mono">kestrel status</span>. Update checks are strictly opt-in and user-triggered.
+            <p class="body-small" style="margin-top: 0.6rem;">
+              Outbound telemetry reported by <span class="mono">kestrel status</span>. Update checks are strictly opt-in.
             </p>
           </div>
           <div class="evidence-source">
@@ -400,44 +543,36 @@ const comparisons = [
           </div>
         </article>
       </div>
-    </div>
 
-    <div class="grid-row grid-cell-top">
-      <div class="grid-cell span-3 pattern-hash" style="display: flex; align-items: center; justify-content: center;">
-        <span class="marker-ring" aria-hidden="true">v{release.version}</span>
-      </div>
-      <div class="grid-cell span-5">
-        <article class="evidence-card">
-          <div>
-            <p class="evidence-metric">339 tests</p>
-            <p class="body-small" style="margin-top: 0.75rem;">
-              61 <span class="mono">kestrel-core</span> unit tests, 50 <span class="mono">kestrel-cli</span> tests, and 228 Swift Testing checks across 11 suites.
-            </p>
-          </div>
-          <div class="evidence-source">
-            <span class="mono">cargo test + make test-swift</span>
-            <span>46 / 46 ABI</span>
-          </div>
-        </article>
-      </div>
-      <div class="grid-cell span-4">
-        <article class="evidence-card">
-          <div>
-            <p class="evidence-metric">15 ms</p>
-            <p class="body-small" style="margin-top: 0.75rem;">
-              Cold <span class="mono">kestrel status</span> CLI startup latency with Hardened Runtime signature verification passing.
-            </p>
-          </div>
-          <div class="evidence-source">
-            <span class="mono">verify-metrics.sh</span>
-            <span>{release.dmgSize} DMG</span>
-          </div>
-        </article>
-      </div>
+      <article class="evidence-card evidence-wide">
+        <div>
+          <p class="evidence-metric">339 tests</p>
+          <p class="body-small" style="margin-top: 0.6rem;">
+            61 <span class="mono">kestrel-core</span> unit tests, 50 <span class="mono">kestrel-cli</span> tests, and 228 Swift Testing checks across 11 suites.
+          </p>
+        </div>
+        <div class="evidence-source">
+          <span class="mono">cargo test + make test-swift</span>
+          <span>46 / 46 ABI symbols</span>
+        </div>
+      </article>
+
+      <article class="evidence-card evidence-compact">
+        <div>
+          <p class="evidence-metric">15 ms</p>
+          <p class="body-small" style="margin-top: 0.6rem;">
+            Cold <span class="mono">kestrel status</span> CLI startup with Hardened Runtime signature check.
+          </p>
+        </div>
+        <div class="evidence-source">
+          <span class="mono">v{release.version}</span>
+          <span>{release.dmgSize} DMG</span>
+        </div>
+      </article>
     </div>
   </section>
 
-  <!-- Section 8: Vault, Import, Trade-offs & Final Install -->
+  <!-- Section 9: Local-first, Honest Limits & Final Install -->
   <section class="grid-band" aria-labelledby="install-heading">
     <div class="grid-row">
       <div class="grid-cell span-6">
@@ -464,4 +599,27 @@ const comparisons = [
       </div>
     </div>
   </section>
+
+  <!-- Native Screenshot Lightbox -->
+  <dialog id="screenshot-lightbox" class="lightbox-dialog" aria-label="Full-size screenshot viewer" data-lightbox-items={JSON.stringify(lightboxData)}>
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <div class="lightbox-title-group">
+          <span class="mono accent-text" data-lightbox-url></span>
+          <span class="lightbox-sep" aria-hidden="true">·</span>
+          <span data-lightbox-title></span>
+        </div>
+        <div class="lightbox-controls">
+          <button type="button" class="copy-btn" data-lightbox-prev aria-label="Previous screenshot">← Prev</button>
+          <span class="mono lightbox-counter" data-lightbox-counter>1 / 6</span>
+          <button type="button" class="copy-btn" data-lightbox-next aria-label="Next screenshot">Next →</button>
+          <button type="button" class="copy-btn" data-lightbox-close aria-label="Close screenshot viewer">Close</button>
+        </div>
+      </div>
+      <div class="lightbox-media">
+        <img src="/screenshots/home.webp" alt="" data-lightbox-img width="1600" height="1110" />
+      </div>
+      <p class="lightbox-caption" data-lightbox-caption></p>
+    </div>
+  </dialog>
 </BaseLayout>

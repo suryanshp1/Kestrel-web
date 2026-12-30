@@ -1,0 +1,92 @@
+---
+interface Props {
+  src: string;
+  alt: string;
+  url: string;
+  width?: number;
+  height?: number;
+  eager?: boolean;
+  caption?: string;
+  lightboxIndex?: number;
+  compact?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  url,
+  width = 1600,
+  height = 1110,
+  eager = false,
+  caption,
+  lightboxIndex,
+  compact = false,
+  class: className,
+} = Astro.props;
+const zoomable = typeof lightboxIndex === 'number';
+---
+
+<figure class:list={['browser-frame', compact && 'browser-frame-compact', className]}>
+  <div class="browser-frame-bar">
+    <div class="browser-dots" aria-hidden="true">
+      <span class="browser-dot is-red"></span>
+      <span class="browser-dot is-yellow"></span>
+      <span class="browser-dot is-green"></span>
+    </div>
+    <div class="browser-url" aria-label={`URL: ${url}`}>
+      <span class="browser-lock" aria-hidden="true">●</span>
+      <span class="mono">{url}</span>
+    </div>
+    {zoomable ? (
+      <button
+        type="button"
+        class="browser-zoom-btn"
+        data-lightbox-open={lightboxIndex}
+        aria-label={`Inspect ${url} screenshot full size`}
+      >
+        <span>Expand</span>
+        <span aria-hidden="true">↗</span>
+      </button>
+    ) : (
+      <span class="browser-bar-spacer" aria-hidden="true"></span>
+    )}
+  </div>
+
+  {zoomable ? (
+    <button
+      type="button"
+      class="browser-frame-media"
+      data-lightbox-open={lightboxIndex}
+      aria-label={`Zoom screenshot: ${alt}`}
+    >
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    </button>
+  ) : (
+    <div class="browser-frame-media browser-frame-static">
+      <img
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : undefined}
+      />
+    </div>
+  )}
+
+  {caption && (
+    <figcaption class="browser-frame-caption">
+      <span>{caption}</span>
+    </figcaption>
+  )}
+</figure>

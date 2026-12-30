@@ -1,0 +1,66 @@
+---
+import BrowserFrame from './BrowserFrame.astro';
+
+export interface TourSlide {
+  id: string;
+  title: string;
+  sub: string;
+  url: string;
+  src: string;
+  alt: string;
+  caption: string;
+  tag: string;
+}
+
+interface Props {
+  slides: TourSlide[];
+}
+
+const { slides } = Astro.props;
+---
+
+<div class="tour-shell" data-tour>
+  <div class="tour-sidebar" role="tablist" aria-label="Kestrel interface screenshots">
+    {slides.map((slide, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tour-tab-${slide.id}`}
+        aria-controls={`tour-panel-${slide.id}`}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        tabindex={idx === 0 ? 0 : -1}
+        data-tour-tab={slide.id}
+        class:list={['tour-tab', idx === 0 && 'is-active']}
+      >
+        <span class="tour-tab-text">
+          <span class="tour-tab-title">{slide.title}</span>
+          <span class="tour-tab-sub">{slide.sub}</span>
+        </span>
+        <span class="tour-tab-tag">{slide.tag}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="tour-stage">
+    <div class="tour-stage-glow" aria-hidden="true"></div>
+    {slides.map((slide, idx) => (
+      <div
+        role="tabpanel"
+        id={`tour-panel-${slide.id}`}
+        aria-labelledby={`tour-tab-${slide.id}`}
+        data-tour-panel={slide.id}
+        class="tour-panel"
+        hidden={idx !== 0}
+      >
+        <BrowserFrame
+          src={slide.src}
+          alt={slide.alt}
+          url={slide.url}
+          caption={slide.caption}
+          lightboxIndex={idx}
+          eager={idx === 0}
+        />
+      </div>
+    ))}
+  </div>
+</div>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import BrowserFrame from '../components/BrowserFrame.astro';
 import CopyCommand from '../components/CopyCommand.astro';
 import CodePanel from '../components/CodePanel.astro';
 import {
@@ -69,6 +70,16 @@ const release = await getLatestRelease();
           <CodePanel title="SHA-256 checksum" copyText={release.sha256}>
             {release.sha256}
           </CodePanel>
+        </div>
+
+        <div style="margin-top: 1.5rem;">
+          <BrowserFrame
+            src="/screenshots/shields.webp"
+            alt="Kestrel Shields dashboard preview showing 5 built-in adblock-rust filter lists"
+            url="kestrel://start#shields"
+            compact={true}
+            caption={`Kestrel ${release.tag} running offline on Apple Silicon`}
+          />
         </div>
       </div>
     </div>

@@ -16,7 +16,7 @@ export const FALLBACK_VERSION = '0.1.0';
 export const FALLBACK_DMG_NAME = `Kestrel-${FALLBACK_VERSION}-arm64.dmg`;
 export const FALLBACK_DMG_URL = `${REPO_URL}/releases/download/v${FALLBACK_VERSION}/${FALLBACK_DMG_NAME}`;
 export const FALLBACK_DMG_SIZE = '3.2 MB';
-export const FALLBACK_SHA256 = '4cb6b99c4e51d09b3da208a69562c092e519ec39ae7b891d66e11b59649bdae8';
+export const FALLBACK_SHA256 = '493724122ef3228da20d00445989812ce6a87bd96161ff6ce77b5bc229629575';
 export const FALLBACK_PUBLISHED_AT = '2026-12-29';
 
 export interface ReleaseInfo {

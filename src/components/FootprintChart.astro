@@ -1,0 +1,30 @@
+---
+const bars = [
+  { name: 'Kestrel', value: '6.81 MB', pct: 2, highlight: true, note: 'System WebKit' },
+  { name: 'Orion', value: '~225 MB', pct: 45, highlight: false, note: 'System WebKit' },
+  { name: 'Brave', value: '~325 MB', pct: 65, highlight: false, note: 'Bundled Chromium' },
+  { name: 'Chrome', value: '~500 MB', pct: 100, highlight: false, note: 'Bundled Chromium' },
+  { name: 'Firefox', value: '~500 MB', pct: 100, highlight: false, note: 'Bundled Gecko' },
+];
+---
+
+<div class="footprint-chart" role="figure" aria-label="Installed macOS application size comparison showing Kestrel at 6.81 MB versus 225 to 500 MB for other browsers">
+  <div class="footprint-header">
+    <span class="footprint-title">Installed .app footprint on Apple Silicon</span>
+    <span class="footprint-note">~73× smaller than Chrome</span>
+  </div>
+  <div class="footprint-rows">
+    {bars.map((bar) => (
+      <div class:list={['footprint-row', bar.highlight && 'is-kestrel']}>
+        <div class="footprint-label">
+          <span class="footprint-name">{bar.name}</span>
+          <span class="footprint-engine">{bar.note}</span>
+        </div>
+        <div class="footprint-track" aria-hidden="true">
+          <div class="footprint-fill" style={`width: ${bar.pct}%;`}></div>
+        </div>
+        <span class="footprint-value mono">{bar.value}</span>
+      </div>
+    ))}
+  </div>
+</div>
